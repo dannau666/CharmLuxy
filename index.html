@@ -3,70 +3,82 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CharmLuxy — Looks, Adab, Money & Lifemaxxing Engine</title>
+  <title>CharmLuxy Pro — Complete Self-Mastery & Moneymaxxing Suite</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
-    }
-    @keyframes popScale {
-      0% { transform: scale(0.92) translateY(10px); opacity: 0; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
-      50% { box-shadow: 0 0 24px 4px rgba(16, 185, 129, 0.25); }
-    }
-    .anim-float { animation: floatSlow 3.5s ease-in-out infinite; }
-    .anim-pop { animation: popScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    .glow-emerald { animation: pulseGlow 2.6s infinite; }
-    .glass-card {
-      background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(9, 13, 24, 0.96));
-      backdrop-filter: blur(12px);
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-emerald-400 selection:text-slate-950 overflow-x-hidden">
-  <!-- Ambient Background Glows -->
+  <!-- Ambient Glow -->
   <div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-    <div class="absolute -top-28 -left-24 w-80 h-80 rounded-full bg-emerald-500/10 blur-3xl"></div>
-    <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-amber-400/10 blur-3xl"></div>
-    <div class="absolute -bottom-28 left-1/3 w-80 h-80 rounded-full bg-cyan-400/10 blur-3xl"></div>
+    <div class="orb orb-emerald"></div>
+    <div class="orb orb-amber"></div>
+    <div class="orb orb-cyan"></div>
   </div>
 
-  <!-- Particle Canvas -->
+  <!-- Confetti Canvas -->
   <canvas id="fxCanvas" class="pointer-events-none fixed inset-0 z-40"></canvas>
 
-  <!-- Toast Banner -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden glass-card border border-emerald-400/60 text-emerald-200 px-5 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold anim-pop text-center max-w-[90vw]"></div>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden glass-panel border border-emerald-400/60 text-emerald-200 px-5 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold pop-in text-center max-w-[92vw]"></div>
+
+  <!-- Book Reader Modal -->
+  <div id="bookModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="glass-panel border border-emerald-400/35 rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-7 pop-in space-y-5">
+      <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div>
+          <span id="modalBookPillar" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">PILLAR</span>
+          <h3 id="modalBookTitle" class="text-xl sm:text-2xl font-black text-white mt-2">Judul Buku</h3>
+          <p id="modalBookAuthor" class="text-xs text-slate-400 mt-0.5">Penulis</p>
+        </div>
+        <button onclick="closeBookModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300 cursor-pointer">
+          Tutup ✕
+        </button>
+      </div>
+
+      <div id="modalBookChapters" class="space-y-4"></div>
+
+      <div class="bg-slate-950/90 border border-amber-400/30 rounded-2xl p-4 space-y-2">
+        <p class="text-xs font-extrabold text-amber-300 uppercase tracking-wide">Refleksi & Aksi Nyata Hari Ini</p>
+        <p id="modalBookAction" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button id="modalCompleteBookBtn" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-extrabold text-sm hover:brightness-105 transition cursor-pointer">
+          Tandai Buku Selesai Dibaca (+35 XP, +15 💎)
+        </button>
+        <button onclick="closeBookModal()" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-bold text-sm cursor-pointer">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Reward Modal -->
   <div id="rewardModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card border border-amber-300/40 rounded-3xl max-w-md w-full p-6 text-center anim-pop space-y-4">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-emerald-400 text-slate-950 flex items-center justify-center text-2xl font-black anim-float shadow-lg">
+    <div class="glass-panel border border-amber-300/40 rounded-3xl max-w-md w-full p-6 text-center pop-in space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-300 to-emerald-400 text-slate-950 flex items-center justify-center text-2xl font-black float-slow shadow-lg">
         ✦
       </div>
       <div>
         <span class="text-[11px] uppercase tracking-widest px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 font-bold">Reward Unlocked</span>
-        <h3 id="rewardTitle" class="text-2xl font-extrabold mt-2 text-white">Daily Mastery Crate</h3>
-        <p id="rewardDesc" class="text-sm text-slate-300 mt-1">Kamu menuntaskan misi dan membuka hadiah progres!</p>
+        <h3 id="rewardTitle" class="text-2xl font-extrabold mt-2 text-white">Crate Dibuka</h3>
+        <p id="rewardDesc" class="text-sm text-slate-300 mt-1"></p>
       </div>
-      <div id="rewardItems" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-1.5 text-sm"></div>
+      <div id="rewardItems" class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 space-y-1.5 text-sm"></div>
       <button onclick="closeRewardModal()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-amber-300 text-slate-950 font-extrabold text-sm hover:brightness-105 transition cursor-pointer">
         Ambil & Lanjutkan
       </button>
     </div>
   </div>
 
-  <div class="max-w-4xl mx-auto p-4 sm:p-7 space-y-6">
+  <div class="max-w-5xl mx-auto p-4 sm:p-7 space-y-6">
     <!-- Top HUD -->
-    <header class="glass-card border border-slate-800/90 rounded-3xl p-5 sm:p-6 shadow-2xl">
+    <header class="glass-panel border border-slate-800/90 rounded-3xl p-5 sm:p-6 shadow-2xl">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div class="space-y-1.5">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold tracking-wide">
-              CHARMLUXY OS
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-extrabold tracking-wide">
+              CHARMLUXY PRO
             </span>
             <span id="rankPill" class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-300 text-[11px] font-bold">
               Rank: Novice
@@ -79,7 +91,7 @@
             CharmLuxy
           </h1>
           <p class="text-slate-400 text-xs sm:text-sm">
-            Looks • Adab & Perilaku • Ilmu & Buku • Moneymaxxing • Lifemaxxing
+            Looks & Halo Effect • Adab & Karakter • Moneymaxxing Serius • Lifemaxxing & Library
           </p>
         </div>
 
@@ -90,7 +102,7 @@
           </div>
           <div class="bg-slate-950/85 border border-slate-800 rounded-2xl px-3.5 py-2.5">
             <p class="text-[11px] text-slate-400">Gems</p>
-            <p id="hudGems" class="text-base sm:text-lg font-black text-cyan-300">0 💎</p>
+            <p id="hudGems" class="text-base sm:text-lg font-black text-cyan-300">20 💎</p>
           </div>
           <div class="bg-slate-950/85 border border-slate-800 rounded-2xl px-3.5 py-2.5">
             <p class="text-[11px] text-slate-400">Streak</p>
@@ -103,10 +115,9 @@
         </div>
       </div>
 
-      <!-- XP Progress + Sound Toggle -->
       <div class="mt-5 pt-4 border-t border-slate-800/80 space-y-2">
         <div class="flex items-center justify-between text-xs">
-          <span id="xpProgressLabel" class="text-slate-300 font-medium">Menuju Rank berikutnya</span>
+          <span id="xpProgressLabel" class="text-slate-300 font-medium">Rank Novice → Disciplined</span>
           <div class="flex items-center gap-3">
             <span id="xpProgressPct" class="text-emerald-300 font-bold">0%</span>
             <button onclick="toggleSound()" id="soundBtn" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-[11px] font-semibold transition cursor-pointer">
@@ -119,35 +130,38 @@
         </div>
       </div>
     </header>
-    <!-- Main Navigation -->
-    <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 glass-card p-2 rounded-2xl border border-slate-800">
-      <button id="nav-quests" onclick="switchTab('quests')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 transition cursor-pointer">
+
+    <!-- Navigation -->
+    <nav class="grid grid-cols-2 sm:grid-cols-6 gap-2 glass-panel p-2 rounded-2xl border border-slate-800">
+      <button id="nav-quests" onclick="switchTab('quests')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 transition cursor-pointer">
         Quests & Crate
       </button>
-      <button id="nav-roadmap" onclick="switchTab('roadmap')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+      <button id="nav-roadmap" onclick="switchTab('roadmap')" class="py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
         30-Day Plan
       </button>
-      <button id="nav-halo" onclick="switchTab('halo')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
-        Halo & Social
+      <button id="nav-money" onclick="switchTab('money')" class="py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+        Moneymaxxing
       </button>
-      <button id="nav-books" onclick="switchTab('books')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
-        Ilmu & Buku
+      <button id="nav-halo" onclick="switchTab('halo')" class="py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+        Halo & Grafik
       </button>
-      <button id="nav-qna" onclick="switchTab('qna')" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+      <button id="nav-books" onclick="switchTab('books')" class="py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
+        Buku & Ilmu
+      </button>
+      <button id="nav-qna" onclick="switchTab('qna')" class="py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer">
         Mentor Q&A
       </button>
     </nav>
 
-    <!-- TAB 1: QUESTS, REWARD CRATE & GEMS VAULT -->
-    <section id="tab-quests" class="space-y-6 anim-pop">
-      <!-- Reward Crate Banner -->
-      <div class="glass-card border border-amber-400/30 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 glow-emerald">
+    <!-- TAB 1: QUESTS & CRATE -->
+    <section id="tab-quests" class="space-y-6 pop-in">
+      <div class="glass-panel border border-amber-400/30 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pulse-ring">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-2 text-xs font-bold text-amber-300">
             <span>REWARD CRATE</span>
             <span id="crateStatusBadge" class="px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">Terkunci</span>
           </div>
-          <h2 class="text-lg sm:text-xl font-extrabold">Hadiah Harian & Streak Chest</h2>
+          <h2 class="text-lg sm:text-xl font-extrabold">Daily Mastery Chest</h2>
           <p id="crateHint" class="text-xs sm:text-sm text-slate-400">
             Selesaikan minimal 3 misi hari ini untuk membuka crate & klaim bonus Gems!
           </p>
@@ -157,7 +171,6 @@
         </button>
       </div>
 
-      <!-- Category Filter + Actions -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div id="categoryFilters" class="flex flex-wrap gap-1.5"></div>
         <div class="flex items-center gap-2">
@@ -170,47 +183,72 @@
         </div>
       </div>
 
-      <!-- Quest Cards -->
       <div id="questContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
-      <!-- Gems Unlock Vault -->
-      <div class="glass-card border border-slate-800 rounded-3xl p-5 space-y-4">
+      <div class="glass-panel border border-slate-800 rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-cyan-300">Gems Vault (Reward & Title)</h3>
-            <p class="text-xs text-slate-400">Tukarkan Gems hasil latihan harianmu untuk membuka title & playbook ekstra.</p>
+            <h3 class="text-base sm:text-lg font-extrabold text-cyan-300">Gems Vault</h3>
+            <p class="text-xs text-slate-400">Tukarkan Gems hasil latihanmu untuk membuka Title kehormatan.</p>
           </div>
-          <span id="vaultGemCount" class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-400/10 text-cyan-300 border border-cyan-400/25">0 💎</span>
+          <span id="vaultGemCount" class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-400/10 text-cyan-300 border border-cyan-400/25">20 💎</span>
         </div>
         <div id="vaultList" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
       </div>
     </section>
 
     <!-- TAB 2: 30-DAY ROADMAP -->
-    <section id="tab-roadmap" class="hidden space-y-5 anim-pop">
-      <div class="glass-card border border-slate-800 rounded-3xl p-5 space-y-4">
+    <section id="tab-roadmap" class="hidden space-y-5 pop-in">
+      <div class="glass-panel border border-slate-800 rounded-3xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-extrabold">30-Day Mastery Tracker</h2>
-            <p class="text-xs text-slate-400">Klik hari untuk check-in. Hari ke-7, 14, 21, dan 30 memberi bonus Gems!</p>
+            <p class="text-xs text-slate-400">Klik tanggal untuk check-in. Hari ke-7, 14, 21, dan 30 memberi bonus Gems.</p>
           </div>
           <span id="roadmapPct" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-400/15 text-emerald-300">0% Selesai</span>
         </div>
         <div id="dayButtons" class="grid grid-cols-6 sm:grid-cols-10 gap-2"></div>
       </div>
-
       <div id="roadmapCards" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- TAB 3: HALO EFFECT & SOCIAL DYNAMICS SIMULATOR -->
-    <section id="tab-halo" class="hidden space-y-5 anim-pop">
-      <div class="glass-card border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
+    <!-- TAB 3: MONEYMAXXING SERIUS -->
+    <section id="tab-money" class="hidden space-y-5 pop-in">
+      <div class="glass-panel border border-cyan-400/30 rounded-3xl p-5 sm:p-6 space-y-5">
         <div>
-          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-cyan-400/15 text-cyan-300">Interactive Lab</span>
-          <h2 class="text-xl font-extrabold mt-2">Halo Effect & Impression Simulator</h2>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-cyan-400/15 text-cyan-300">Serious Wealth System</span>
+          <h2 class="text-xl font-extrabold mt-2">Moneymaxxing Engine (Skill, Cashflow & Guardrail)</h2>
           <p class="text-xs sm:text-sm text-slate-400 mt-1">
-            Geser 4 tuas di bawah untuk melihat bagaimana kesan pertama bekerja—dan mengapa adab serta konsistensi menentukan kualitas hubungan jangka panjang.
+            Simulasikan alokasi pemasukan bulanan secara realistis dan centang pilar eksekusi finansialmu.
           </p>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="incomeInput" class="text-xs font-bold text-slate-300">Estimasi Pemasukan / Uang Bulanan (Rp)</label>
+            <input id="incomeInput" type="number" min="100000" step="50000" value="3000000" oninput="renderMoneyPlanner()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-sm font-extrabold text-cyan-300 w-44 text-right focus:outline-none focus:border-cyan-400" />
+          </div>
+          <div id="allocationBars" class="space-y-3 pt-1"></div>
+        </div>
+
+        <div id="moneyPillarsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HALO EFFECT & GRAFIK ANIMASI -->
+    <section id="tab-halo" class="hidden space-y-5 pop-in">
+      <div class="glass-panel border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-400/15 text-emerald-300">Animated Graph & Impression</span>
+          <h2 class="text-xl font-extrabold mt-2">Halo Effect & 4-Pillar Balance Graph</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Geser slider untuk melihat grafik batang & radar animasi bergerak langsung serta membaca dinamika kesan pertama vs. kepercayaan jangka panjang.
+          </p>
+        </div>
+
+        <!-- Animated SVG Bar Chart -->
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
+          <svg id="animatedBarChart" viewBox="0 0 400 175" class="w-full h-auto overflow-visible"></svg>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -220,34 +258,27 @@
               <span id="valLooks">70%</span>
             </div>
             <input id="slLooks" type="range" min="10" max="100" value="70" oninput="updateHaloSim()" class="w-full accent-emerald-400 cursor-pointer" />
-            <p class="text-[11px] text-slate-400">Kulit bersih, rambut rapi, postur tegak, baju pas.</p>
           </div>
-
           <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2">
             <div class="flex justify-between text-xs font-bold">
-              <span class="text-amber-300">Adab, Empati & Cara Bicara</span>
+              <span class="text-amber-300">Adab, Empati & Komunikasi</span>
               <span id="valAdab">75%</span>
             </div>
             <input id="slAdab" type="range" min="10" max="100" value="75" oninput="updateHaloSim()" class="w-full accent-amber-300 cursor-pointer" />
-            <p class="text-[11px] text-slate-400">Menghargai orang lain, mendengarkan, intonasi tenang.</p>
           </div>
-
           <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2">
             <div class="flex justify-between text-xs font-bold">
-              <span class="text-cyan-300">Moneymaxxing & Kemandirian</span>
-              <span id="valMoney">60%</span>
+              <span class="text-cyan-300">Moneymaxxing & Skill</span>
+              <span id="valMoney">65%</span>
             </div>
-            <input id="slMoney" type="range" min="10" max="100" value="60" oninput="updateHaloSim()" class="w-full accent-cyan-300 cursor-pointer" />
-            <p class="text-[11px] text-slate-400">Skill bernilai, disiplin finansial, anti boros impulsif.</p>
+            <input id="slMoney" type="range" min="10" max="100" value="65" oninput="updateHaloSim()" class="w-full accent-cyan-300 cursor-pointer" />
           </div>
-
           <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 space-y-2">
             <div class="flex justify-between text-xs font-bold">
               <span class="text-purple-300">Lifemaxxing & Konsistensi</span>
-              <span id="valLife">65%</span>
+              <span id="valLife">70%</span>
             </div>
-            <input id="slLife" type="range" min="10" max="100" value="65" oninput="updateHaloSim()" class="w-full accent-purple-400 cursor-pointer" />
-            <p class="text-[11px] text-slate-400">Tidur cukup, olahraga, fokus kerja/belajar, mental stabil.</p>
+            <input id="slLife" type="range" min="10" max="100" value="70" oninput="updateHaloSim()" class="w-full accent-purple-400 cursor-pointer" />
           </div>
         </div>
 
@@ -255,32 +286,31 @@
       </div>
     </section>
 
-    <!-- TAB 4: ILMU, BUKU & PRINSIP PENGEMBANGAN DIRI -->
-    <section id="tab-books" class="hidden space-y-5 anim-pop">
-      <div class="glass-card border border-slate-800 rounded-3xl p-5 space-y-3">
-        <h2 class="text-lg sm:text-xl font-extrabold">Buku & Ilmu Inti (Looks, Adab, Money, Life)</h2>
+    <!-- TAB 5: BUKU & ILMU (BISA DIBUKA PENUH) -->
+    <section id="tab-books" class="hidden space-y-5 pop-in">
+      <div class="glass-panel border border-slate-800 rounded-3xl p-5 space-y-3">
+        <h2 class="text-lg sm:text-xl font-extrabold">Perpustakaan Ilmu & Buku (Klik "Buka Buku" untuk Membaca)</h2>
         <p class="text-xs sm:text-sm text-slate-400">
-          Klik <span class="text-emerald-300 font-semibold">"Serap Ilmu (+20 XP)"</span> pada kartu untuk menandai prinsip yang sudah kamu pelajari dan terapkan.
+          Setiap buku memiliki bab inti, panduan praktik, dan aksi harian yang bisa dibuka penuh di layar baca.
         </p>
         <div id="bookFilterBtns" class="flex flex-wrap gap-1.5 pt-1"></div>
       </div>
-
       <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- TAB 5: MENTOR Q&A -->
-    <section id="tab-qna" class="hidden space-y-4 anim-pop">
-      <div class="glass-card border border-slate-800 rounded-3xl p-5 space-y-4">
+    <!-- TAB 6: MENTOR Q&A -->
+    <section id="tab-qna" class="hidden space-y-4 pop-in">
+      <div class="glass-panel border border-slate-800 rounded-3xl p-5 space-y-4">
         <div>
           <h2 class="text-lg font-extrabold">Sesi Tanya Jawab (CharmLuxy Mentor)</h2>
-          <p class="text-xs text-slate-400">Pilih topik cepat atau tulis pertanyaanmu sendiri seputar looks, adab, uang, atau hidup.</p>
+          <p class="text-xs text-slate-400">Pilih pertanyaan cepat atau ajukan pertanyaanmu sendiri.</p>
         </div>
         <div id="qnaChips" class="flex flex-wrap gap-1.5"></div>
         <form onsubmit="submitQuestion(event)" class="flex gap-2">
           <input
             id="qnaInput"
             type="text"
-            placeholder="Contoh: Gimana mulai moneymaxxing dari nol? Atau cara jaga adab saat debat?"
+            placeholder="Tanya soal moneymaxxing, adab, halo effect, atau lifemaxxing..."
             class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-emerald-400"
           />
           <button type="submit" class="bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-sm hover:bg-emerald-300 transition cursor-pointer">
@@ -291,680 +321,9 @@
       <div id="qnaFeed" class="space-y-3"></div>
     </section>
   </div>
-  <script>
-    // --- WEB AUDIO SYNTH SFX (NO EXTERNAL FILES NEEDED) ---
-    let soundEnabled = true;
-    function playTone(type = 'pop') {
-      if (!soundEnabled) return;
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
 
-        if (type === 'pop') {
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(520, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.09);
-          gain.gain.setValueAtTime(0.08, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.1);
-        } else if (type === 'reward') {
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(440, ctx.currentTime);
-          osc.frequency.setValueAtTime(660, ctx.currentTime + 0.09);
-          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.18);
-          gain.gain.setValueAtTime(0.11, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.35);
-        }
-      } catch (_) {}
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('soundBtn').textContent = `SFX: ${soundEnabled ? 'ON' : 'OFF'}`;
-      showToast(soundEnabled ? 'Efek suara aktif' : 'Efek suara dimatikan');
-    }
-
-    // --- PARTICLE BURST ON CANVAS ---
-    const canvas = document.getElementById('fxCanvas');
-    const c2d = canvas.getContext('2d');
-    let particles = [];
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    function spawnConfetti(x = window.innerWidth / 2, y = window.innerHeight / 2, count = 34) {
-      const colors = ['#34d399', '#fbbf24', '#22d3ee', '#a78bfa'];
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = 2.5 + Math.random() * 5.5;
-        particles.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 2,
-          size: 4 + Math.random() * 4,
-          color: colors[i % colors.length],
-          alpha: 1,
-          decay: 0.018 + Math.random() * 0.015
-        });
-      }
-    }
-
-    function loopParticles() {
-      c2d.clearRect(0, 0, canvas.width, canvas.height);
-      particles = particles.filter(p => p.alpha > 0.02);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.14;
-        p.alpha -= p.decay;
-        c2d.save();
-        c2d.globalAlpha = Math.max(0, p.alpha);
-        c2d.fillStyle = p.color;
-        c2d.beginPath();
-        c2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        c2d.fill();
-        c2d.restore();
-      }
-      requestAnimationFrame(loopParticles);
-    }
-    loopParticles();
-
-    // --- DATA ---
-    const QUESTS = [
-      { id: 1, cat: 'Looks', title: 'Basic Skincare (Wash + Moisturizer + Sunscreen)', xp: 35, gems: 10 },
-      { id: 2, cat: 'Looks', title: 'Rapikan Rambut, Alis/Jenggot, Kuku & Cek Fit Baju', xp: 30, gems: 10 },
-      { id: 3, cat: 'Adab', title: 'Sapa Ramah, Kontak Mata Wajar & Dengarkan Penuh Tanpa Memotong', xp: 35, gems: 12 },
-      { id: 4, cat: 'Adab', title: 'Ucapkan Terima Kasih / Maaf Tulus & Jaga Nada Bicara Tenang', xp: 30, gems: 10 },
-      { id: 5, cat: 'Money', title: 'Catat Seluruh Pengeluaran Hari Ini & Hindari Belanja Impulsif', xp: 40, gems: 15 },
-      { id: 6, cat: 'Money', title: 'Latihan Skill Bernilai / Belajar Topik Produktif 30 Menit', xp: 40, gems: 15 },
-      { id: 7, cat: 'Life', title: 'Latihan Postur Tegak + Gerak Fisik / Olahraga Ringan', xp: 35, gems: 12 },
-      { id: 8, cat: 'Life', title: 'Tidur Cukup 7–8 Jam & Jauhkan HP 30 Menit Sebelum Tidur', xp: 35, gems: 12 },
-    ];
-
-    const RANKS = [
-      { name: 'Novice', minXP: 0 },
-      { name: 'Disciplined', minXP: 180 },
-      { name: 'Composed', minXP: 450 },
-      { name: 'Sharp Builder', minXP: 850 },
-      { name: 'Mastery Tier', minXP: 1400 },
-    ];
-
-    const VAULT_ITEMS = [
-      { id: 'v_adab', title: 'Title: Adab & Ketenangan', cost: 40, desc: 'Menampilkan title khusus di HUD atas.' },
-      { id: 'v_money', title: 'Title: Value Builder', cost: 70, desc: 'Menandakan fokus pada skill & disiplin finansial.' },
-      { id: 'v_sovereign', title: 'Title: Balanced Sovereign', cost: 110, desc: 'Simbol keseimbangan looks, adab, uang & hidup.' },
-    ];
-
-    const ROADMAP_PHASES = [
-      { phase: 'Hari 1–7', name: 'Fase 1: Fondasi & Kebersihan', focus: 'Skincare dasar, tidur teratur, air putih, dan mulai catat uang masuk/keluar.', bonus: '+25 Gems di Hari ke-7' },
-      { phase: 'Hari 8–14', name: 'Fase 2: Grooming & Adab Harian', focus: 'Potongan rambut/grooming rapi, postur tegak, dan melatih adab komunikasi.', bonus: '+30 Gems di Hari ke-14' },
-      { phase: 'Hari 15–21', name: 'Fase 3: Skill & Moneymaxxing', focus: 'Fokus pada 1 skill bernilai, kurangi distraksi/scrolling, dan bangun tabungan rutin.', bonus: '+35 Gems di Hari ke-21' },
-      { phase: 'Hari 22–30', name: 'Fase 4: Lifemaxxing & Evaluasi', focus: 'Rapikan wardrobe (fit & warna), jaga ritme latihan fisik, lalu evaluasi progres 30 hari.', bonus: '+50 Gems di Hari ke-30' },
-    ];
-
-    const BOOKS_DATA = [
-      {
-        id: 'b1', pillar: 'Life', book: 'Atomic Habits — James Clear',
-        principle: 'Perubahan 1% per hari menumpuk lewat sistem kecil, bukan sekadar motivasi sesaat.',
-        action: 'Tempelkan kebiasaan baru setelah kebiasaan lama (habit stacking) dan permudah langkah awalnya.'
-      },
-      {
-        id: 'b2', pillar: 'Adab', book: 'How to Win Friends and Influence People — Dale Carnegie',
-        principle: 'Orang lebih menghargai ketulusan, perhatian penuh, dan rasa dihargai dibanding pamer.',
-        action: 'Ajukan pertanyaan tulus tentang cerita lawan bicara dan hindari merendahkan orang lain.'
-      },
-      {
-        id: 'b3', pillar: 'Money', book: 'The Psychology of Money — Morgan Housel',
-        principle: 'Kekayaan jangka panjang lahir dari pengendalian emosi, kesabaran, dan margin aman.',
-        action: 'Jangan jadikan pengeluaran sebagai ajang pamer; sisihkan tabungan di awal, bukan sisa akhir bulan.'
-      },
-      {
-        id: 'b4', pillar: 'Life', book: 'Deep Work — Cal Newport',
-        principle: 'Kemampuan fokus mendalam pada pekerjaan bernilai tinggi semakin langka dan berharga.',
-        action: 'blok 45–60 menit bebas notifikasi untuk mengerjakan satu tugas terpenting setiap hari.'
-      },
-      {
-        id: 'b5', pillar: 'Looks', book: 'Prinsip Softmaxxing & Grooming Sehat',
-        principle: 'Daya tarik sehat bertumpu pada hal yang bisa dikontrol: kulit bersih, rambut rapi, postur, dan fit baju.',
-        action: 'Utamakan konsistensi dasar (cleanser, moisturizer, sunscreen, olahraga, tidur) sebelum hal rumit.'
-      },
-      {
-        id: 'b6', pillar: 'Adab', book: 'Adab, Karakter & Kecerdasan Emosional',
-        principle: 'Penampilan membuka pintu pertama, tapi adab, integritas, dan ketenangan menahan hormat orang.',
-        action: 'Tepat waktu, jaga janji kecil, dan kendalikan emosi saat kondisi tidak sesuai rencana.'
-      }
-    ];
-
-    const QUICK_QNA = [
-      {
-        q: 'Gimana cara moneymaxxing yang realistis dan aman?',
-        a: 'Fokus ke dua sisi: (1) tingkatkan kapasitas diri lewat skill yang dicari pasar/kerja, dan (2) kelola arus kas dengan mencatat pengeluaran, menghindari utang konsumtif, serta menyisihkan dana darurat/tabungan secara rutin.'
-      },
-      {
-        q: 'Kenapa adab dan perilaku sepenting looks?',
-        a: 'Penampilan yang rapi memberi kesan awal yang baik (halo effect), tetapi sikap hormat, empati, konsistensi, dan kontrol emosi menentukan apakah orang ingin mempercayai dan menghormatimu dalam jangka panjang.'
-      },
-      {
-        q: 'Apa inti lifemaxxing biar nggak burn out?',
-        a: 'Lifemaxxing bukan berarti memaksakan diri 100% setiap jam sampai tumbang, melainkan merapikan kesehatan fisik, tidur, fokus kerja/belajar, relasi sehat, dan keuangan agar hidup berjalan seimbang.'
-      }
-    ];
-    // --- STATE ---
-    let state = {
-      doneQuests: JSON.parse(localStorage.getItem('clx_doneQuests') || '[]'),
-      xp: Number(localStorage.getItem('clx_xp') || '0'),
-      gems: Number(localStorage.getItem('clx_gems') || '20'),
-      streak: Number(localStorage.getItem('clx_streak') || '0'),
-      crateClaimed: localStorage.getItem('clx_crateClaimed') === 'true',
-      unlockedVault: JSON.parse(localStorage.getItem('clx_vault') || '[]'),
-      activeTitle: localStorage.getItem('clx_title') || 'Seeker',
-      doneDays: JSON.parse(localStorage.getItem('clx_days') || '[]'),
-      learnedBooks: JSON.parse(localStorage.getItem('clx_books') || '[]'),
-      qna: JSON.parse(localStorage.getItem('clx_qna') || JSON.stringify(QUICK_QNA)),
-      questFilter: 'All',
-      bookFilter: 'All'
-    };
-
-    function persist() {
-      localStorage.setItem('clx_doneQuests', JSON.stringify(state.doneQuests));
-      localStorage.setItem('clx_xp', String(state.xp));
-      localStorage.setItem('clx_gems', String(state.gems));
-      localStorage.setItem('clx_streak', String(state.streak));
-      localStorage.setItem('clx_crateClaimed', String(state.crateClaimed));
-      localStorage.setItem('clx_vault', JSON.stringify(state.unlockedVault));
-      localStorage.setItem('clx_title', state.activeTitle);
-      localStorage.setItem('clx_days', JSON.stringify(state.doneDays));
-      localStorage.setItem('clx_books', JSON.stringify(state.learnedBooks));
-      localStorage.setItem('clx_qna', JSON.stringify(state.qna));
-      renderHUD();
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      clearTimeout(window._tTimer);
-      window._tTimer = setTimeout(() => t.classList.add('hidden'), 2400);
-    }
-
-    function openRewardModal(title, desc, itemsText) {
-      playTone('reward');
-      spawnConfetti(window.innerWidth / 2, window.innerHeight / 2, 42);
-      document.getElementById('rewardTitle').textContent = title;
-      document.getElementById('rewardDesc').textContent = desc;
-      document.getElementById('rewardItems').innerHTML = itemsText;
-      document.getElementById('rewardModal').classList.remove('hidden');
-    }
-
-    function closeRewardModal() {
-      document.getElementById('rewardModal').classList.add('hidden');
-    }
-
-    function getRank(xp) {
-      let cur = RANKS[0];
-      let nxt = null;
-      for (let i = 0; i < RANKS.length; i++) {
-        if (xp >= RANKS[i].minXP) {
-          cur = RANKS[i];
-          nxt = RANKS[i + 1] || null;
-        }
-      }
-      if (!nxt) return { name: cur.name, nextName: 'MAX', pct: 100 };
-      const pct = Math.min(100, Math.max(0, Math.round(((xp - cur.minXP) / (nxt.minXP - cur.minXP)) * 100)));
-      return { name: cur.name, nextName: nxt.name, pct };
-    }
-
-    function renderHUD() {
-      const r = getRank(state.xp);
-      document.getElementById('hudXP').textContent = `${state.xp}`;
-      document.getElementById('hudGems').textContent = `${state.gems} 💎`;
-      document.getElementById('hudStreak').textContent = `${state.streak}d`;
-      document.getElementById('hudDays').textContent = `${state.doneDays.length}/30`;
-      document.getElementById('rankPill').textContent = `Rank: ${r.name}`;
-      document.getElementById('titlePill').textContent = `Title: ${state.activeTitle}`;
-      document.getElementById('xpProgressLabel').textContent = `Rank ${r.name} → ${r.nextName}`;
-      document.getElementById('xpProgressPct').textContent = `${r.pct}%`;
-      document.getElementById('xpBar').style.width = `${r.pct}%`;
-      document.getElementById('vaultGemCount').textContent = `${state.gems} 💎`;
-
-      // Crate status
-      const eligible = state.doneQuests.length >= 3;
-      const btn = document.getElementById('claimCrateBtn');
-      const badge = document.getElementById('crateStatusBadge');
-      const hint = document.getElementById('crateHint');
-
-      if (state.crateClaimed) {
-        badge.textContent = 'Sudah Diklaim';
-        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300';
-        hint.textContent = 'Reward crate hari ini sudah kamu ambil. Lanjut jaga konsistensi besok!';
-        btn.textContent = 'Terklaim ✓';
-        btn.disabled = true;
-        btn.className = 'shrink-0 px-5 py-3 rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-900 text-emerald-400 border border-emerald-500/30 cursor-default';
-      } else if (eligible) {
-        badge.textContent = 'Siap Dibuka!';
-        badge.className = 'px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300';
-        hint.textContent = `Kamu sudah menyelesaikan ${state.doneQuests.length} misi! Klik tombol di samping untuk klaim hadiah.`;
-        btn.textContent = 'Buka Crate Sekarang';
-        btn.disabled = false;
-        btn.className = 'shrink-0 px-5 py-3 rounded-2xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-amber-300 to-emerald-400 text-slate-950 hover:brightness-105 transition cursor-pointer shadow-lg';
-      } else {
-        badge.textContent = `Progres ${state.doneQuests.length}/3 Misi`;
-        badge.className = 'px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300';
-        hint.textContent = `Selesaikan ${3 - state.doneQuests.length} misi lagi hari ini untuk membuka Reward Crate.`;
-        btn.textContent = 'Buka Crate';
-        btn.disabled = true;
-        btn.className = 'shrink-0 px-5 py-3 rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed';
-      }
-    }
-
-    function switchTab(tab) {
-      playTone('pop');
-      ['quests', 'roadmap', 'halo', 'books', 'qna'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`nav-${t}`);
-        btn.className = (t === 'qna' ? 'col-span-2 sm:col-span-1 ' : '') + (
-          t === tab
-            ? 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 transition cursor-pointer'
-            : 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition cursor-pointer'
-        );
-      });
-    }
-
-    function renderQuestFilters() {
-      const cats = ['All', 'Looks', 'Adab', 'Money', 'Life'];
-      document.getElementById('categoryFilters').innerHTML = cats.map(c => `
-        <button onclick="setQuestFilter('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-          state.questFilter === c
-            ? 'bg-emerald-400 text-slate-950 border-emerald-300'
-            : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
-        }">${c}</button>
-      `).join('');
-    }
-
-    function setQuestFilter(c) {
-      playTone('pop');
-      state.questFilter = c;
-      renderQuestFilters();
-      renderQuests();
-    }
-
-    function toggleQuest(id, ev) {
-      const q = QUESTS.find(item => item.id === id);
-      const done = state.doneQuests.includes(id);
-      if (done) {
-        state.doneQuests = state.doneQuests.filter(x => x !== id);
-        state.xp = Math.max(0, state.xp - q.xp);
-        state.gems = Math.max(0, state.gems - q.gems);
-        showToast(`Misi dibatalkan (-${q.xp} XP, -${q.gems} Gems)`);
-      } else {
-        playTone('pop');
-        state.doneQuests.push(id);
-        state.xp += q.xp;
-        state.gems += q.gems;
-        if (ev) spawnConfetti(ev.clientX, ev.clientY, 16);
-        showToast(`+${q.xp} XP & +${q.gems} Gems • ${q.cat}`);
-      }
-      persist();
-      renderQuests();
-    }
-
-    function completeVisibleQuests() {
-      const list = state.questFilter === 'All' ? QUESTS : QUESTS.filter(q => q.cat === state.questFilter);
-      let addXP = 0, addGems = 0, addedCount = 0;
-      list.forEach(q => {
-        if (!state.doneQuests.includes(q.id)) {
-          state.doneQuests.push(q.id);
-          addXP += q.xp;
-          addGems += q.gems;
-          addedCount++;
-        }
-      });
-      if (addedCount > 0) {
-        playTone('reward');
-        spawnConfetti(window.innerWidth / 2, window.innerHeight * 0.45, 30);
-        state.xp += addXP;
-        state.gems += addGems;
-        persist();
-        renderQuests();
-        showToast(`Selesai ${addedCount} misi! +${addXP} XP & +${addGems} Gems`);
-      } else {
-        showToast('Semua misi pada filter ini sudah selesai');
-      }
-    }
-
-    function resetDayQuests() {
-      state.doneQuests = [];
-      state.crateClaimed = false;
-      persist();
-      renderQuests();
-      showToast('Misi harian & crate direset untuk hari baru');
-    }
-
-    function claimDailyCrate() {
-      if (state.crateClaimed || state.doneQuests.length < 3) return;
-      state.crateClaimed = true;
-      state.streak += 1;
-      const bonusGems = 25;
-      const bonusXP = 50;
-      state.gems += bonusGems;
-      state.xp += bonusXP;
-      persist();
-      openRewardModal(
-        'Daily Mastery Crate Dibuka!',
-        `Streak kamu kini ${state.streak} hari. Terus jaga ritme looks, adab, uang & hidupmu!`,
-        `<p class="text-amber-300 font-bold">+${bonusXP} Bonus XP</p>
-         <p class="text-cyan-300 font-bold">+${bonusGems} Bonus Gems</p>
-         <p class="text-orange-300 font-bold">Streak: ${state.streak} Hari</p>`
-      );
-    }
-
-    function renderQuests() {
-      const tagColors = {
-        Looks: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30',
-        Adab: 'bg-amber-400/15 text-amber-300 border-amber-400/30',
-        Money: 'bg-cyan-400/15 text-cyan-300 border-cyan-400/30',
-        Life: 'bg-purple-400/15 text-purple-300 border-purple-400/30',
-      };
-      const items = state.questFilter === 'All' ? QUESTS : QUESTS.filter(q => q.cat === state.questFilter);
-      document.getElementById('questContainer').innerHTML = items.map(q => {
-        const done = state.doneQuests.includes(q.id);
-        return `
-          <div onclick="toggleQuest(${q.id}, event)" class="glass-card p-4 rounded-2xl border transition cursor-pointer flex items-start justify-between gap-3 ${
-            done ? 'border-emerald-400/50 bg-emerald-950/20' : 'border-slate-800 hover:border-slate-700'
-          }">
-            <div class="flex items-start gap-3">
-              <div class="mt-0.5 w-6 h-6 shrink-0 rounded-lg flex items-center justify-center border font-black text-xs ${
-                done ? 'bg-emerald-400 border-emerald-400 text-slate-950' : 'border-slate-700 text-transparent'
-              }">✓</div>
-              <div class="space-y-1">
-                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${tagColors[q.cat]}">${q.cat}</span>
-                <p class="text-sm leading-snug ${done ? 'line-through text-slate-500' : 'font-semibold text-slate-100'}">${q.title}</p>
-              </div>
-            </div>
-            <div class="shrink-0 text-right space-y-1">
-              <div class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-400/10 text-emerald-300">+${q.xp} XP</div>
-              <div class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-cyan-400/10 text-cyan-300">+${q.gems} 💎</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderVault() {
-      document.getElementById('vaultList').innerHTML = VAULT_ITEMS.map(item => {
-        const unlocked = state.unlockedVault.includes(item.id);
-        const titleName = item.title.replace('Title: ', '');
-        const isEquipped = state.activeTitle === titleName;
-        return `
-          <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
-            <div>
-              <p class="font-bold text-sm text-white">${item.title}</p>
-              <p class="text-xs text-slate-400 mt-1">${item.desc}</p>
-            </div>
-            ${
-              unlocked
-                ? `<button onclick="equipTitle('${titleName}')" class="w-full py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                    isEquipped
-                      ? 'bg-emerald-400 text-slate-950 border-emerald-300'
-                      : 'bg-slate-900 text-emerald-300 border-emerald-500/30 hover:bg-slate-800'
-                  }">${isEquipped ? 'Sedang Dipakai ✓' : 'Pakai Title'}</button>`
-                : `<button onclick="buyVaultItem('${item.id}')" class="w-full py-2 rounded-xl text-xs font-extrabold bg-cyan-400/15 hover:bg-cyan-400/25 text-cyan-300 border border-cyan-400/30 transition cursor-pointer">
-                    Buka (${item.cost} 💎)
-                  </button>`
-            }
-          </div>
-        `;
-      }).join('');
-    }
-
-    function buyVaultItem(id) {
-      const item = VAULT_ITEMS.find(v => v.id === id);
-      if (!item || state.unlockedVault.includes(id)) return;
-      if (state.gems < item.cost) {
-        showToast(`Gems belum cukup (butuh ${item.cost} 💎)`);
-        return;
-      }
-      playTone('reward');
-      spawnConfetti(window.innerWidth / 2, window.innerHeight / 2, 28);
-      state.gems -= item.cost;
-      state.unlockedVault.push(id);
-      state.activeTitle = item.title.replace('Title: ', '');
-      persist();
-      renderVault();
-      showToast(`${item.title} terbuka dan aktif!`);
-    }
-
-    function equipTitle(titleName) {
-      playTone('pop');
-      state.activeTitle = titleName;
-      persist();
-      renderVault();
-      showToast(`Title aktif: ${titleName}`);
-    }
-    // --- 30-DAY ROADMAP ---
-    function toggleDay(day, ev) {
-      const exists = state.doneDays.includes(day);
-      if (exists) {
-        state.doneDays = state.doneDays.filter(d => d !== day);
-        showToast(`Check-in Hari ke-${day} dibatalkan`);
-      } else {
-        playTone('pop');
-        state.doneDays = [...state.doneDays, day].sort((a, b) => a - b);
-        if (ev) spawnConfetti(ev.clientX, ev.clientY, 14);
-        let msg = `Hari ke-${day} tercatat!`;
-        if ([7, 14, 21, 30].includes(day)) {
-          const bonus = day === 30 ? 50 : 25;
-          state.gems += bonus;
-          state.xp += 40;
-          msg = `Milestone Hari ke-${day}! +40 XP & +${bonus} Gems`;
-          playTone('reward');
-        }
-        showToast(msg);
-      }
-      persist();
-      renderRoadmap();
-    }
-
-    function renderRoadmap() {
-      const pct = Math.round((state.doneDays.length / 30) * 100);
-      document.getElementById('roadmapPct').textContent = `${pct}% Selesai (${state.doneDays.length}/30)`;
-
-      document.getElementById('dayButtons').innerHTML = Array.from({ length: 30 }, (_, i) => i + 1).map(d => {
-        const checked = state.doneDays.includes(d);
-        const milestone = [7, 14, 21, 30].includes(d);
-        return `
-          <button onclick="toggleDay(${d}, event)" class="py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer relative ${
-            checked
-              ? 'bg-emerald-400 text-slate-950 border-emerald-300'
-              : milestone
-                ? 'bg-slate-900 text-amber-300 border-amber-400/40 hover:border-amber-300'
-                : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-600'
-          }">
-            H-${d}
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('roadmapCards').innerHTML = ROADMAP_PHASES.map(p => `
-        <div class="glass-card border border-slate-800 rounded-2xl p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <h4 class="font-bold text-sm text-emerald-300">${p.name}</h4>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">${p.phase}</span>
-          </div>
-          <p class="text-xs sm:text-sm text-slate-300">${p.focus}</p>
-          <p class="text-xs font-semibold text-amber-300">${p.bonus}</p>
-        </div>
-      `).join('');
-    }
-
-    // --- HALO EFFECT SIMULATOR ---
-    function updateHaloSim() {
-      const looks = Number(document.getElementById('slLooks').value);
-      const adab = Number(document.getElementById('slAdab').value);
-      const money = Number(document.getElementById('slMoney').value);
-      const life = Number(document.getElementById('slLife').value);
-
-      document.getElementById('valLooks').textContent = `${looks}%`;
-      document.getElementById('valAdab').textContent = `${adab}%`;
-      document.getElementById('valMoney').textContent = `${money}%`;
-      document.getElementById('valLife').textContent = `${life}%`;
-
-      const firstImpression = Math.round(looks * 0.55 + adab * 0.25 + life * 0.2);
-      const longTermTrust = Math.round(adab * 0.4 + money * 0.25 + life * 0.2 + looks * 0.15);
-
-      let note = '';
-      if (looks >= 75 && adab < 50) {
-        note = 'Kesan pertama kuat karena kerapian/postur, tetapi adab rendah membuat relasi cepat meredup setelah obrolan berjalan.';
-      } else if (adab >= 75 && looks < 50) {
-        note = 'Sikap hangat dan beradab bikin orang nyaman; perbaiki kerapian dasar, postur, dan fit pakaian agar kesan awal ikut naik.';
-      } else if (money < 45 || life < 45) {
-        note = 'Tampilan dan sikap sudah lumayan, namun fondasi uang/rutinitas hidup masih rapuh—perkuat disiplin harian & skill.';
-      } else {
-        note = 'Keseimbangan solid antara penampilan sehat, adab yang menghargai orang lain, kemandirian finansial, dan ritme hidup.';
-      }
-
-      document.getElementById('haloOutput').innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-            <p class="text-xs text-slate-400">First Impression / Halo Index</p>
-            <p class="text-2xl font-black text-emerald-300">${firstImpression}/100</p>
-          </div>
-          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-            <p class="text-xs text-slate-400">Long-Term Respect & Trust</p>
-            <p class="text-2xl font-black text-amber-300">${longTermTrust}/100</p>
-          </div>
-        </div>
-        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${note}</p>
-      `;
-    }
-
-    // --- BOOKS & CORE SCIENCE ---
-    function renderBookFilters() {
-      const pillars = ['All', 'Looks', 'Adab', 'Money', 'Life'];
-      document.getElementById('bookFilterBtns').innerHTML = pillars.map(p => `
-        <button onclick="setBookFilter('${p}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-          state.bookFilter === p
-            ? 'bg-amber-300 text-slate-950 border-amber-200'
-            : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'
-        }">${p}</button>
-      `).join('');
-    }
-
-    function setBookFilter(p) {
-      playTone('pop');
-      state.bookFilter = p;
-      renderBookFilters();
-      renderBooks();
-    }
-
-    function absorbBook(id, ev) {
-      if (state.learnedBooks.includes(id)) {
-        showToast('Ilmu ini sudah masuk ke catatanmu');
-        return;
-      }
-      playTone('reward');
-      state.learnedBooks.push(id);
-      state.xp += 20;
-      state.gems += 8;
-      if (ev) spawnConfetti(ev.clientX, ev.clientY, 18);
-      persist();
-      renderBooks();
-      showToast('Ilmu diserap! +20 XP & +8 Gems');
-    }
-
-    function renderBooks() {
-      const list = state.bookFilter === 'All' ? BOOKS_DATA : BOOKS_DATA.filter(b => b.pillar === state.bookFilter);
-      document.getElementById('booksGrid').innerHTML = list.map(b => {
-        const done = state.learnedBooks.includes(b.id);
-        return `
-          <div class="glass-card border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
-            <div class="space-y-2">
-              <span class="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-emerald-300 border border-slate-700">${b.pillar}</span>
-              <h3 class="font-extrabold text-base text-white">${b.book}</h3>
-              <p class="text-xs sm:text-sm text-slate-300"><strong class="text-amber-300">Inti Ilmu:</strong> ${b.principle}</p>
-              <p class="text-xs sm:text-sm text-slate-300"><strong class="text-cyan-300">Langkah Praktik:</strong> ${b.action}</p>
-            </div>
-            <button onclick="absorbBook('${b.id}', event)" class="w-full py-2.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-              done
-                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                : 'bg-emerald-400 text-slate-950 border-emerald-300 hover:brightness-105'
-            }">${done ? 'Sudah Dipelajari ✓' : 'Serap Ilmu (+20 XP, +8 💎)'}</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // --- Q&A ---
-    function buildSmartReply(question) {
-      const q = question.toLowerCase();
-      if (q.includes('uang') || q.includes('money') || q.includes('gaji') || q.includes('nabung')) {
-        return 'Untuk moneymaxxing yang sehat: biasakan catat pengeluaran harian, pisahkan tabungan/dana darurat sebelum belanja gaya hidup, dan investasikan waktu pada skill yang meningkatkan nilai kerjamu.';
-      }
-      if (q.includes('adab') || q.includes('sopan') || q.includes('bicara') || q.includes('sosial') || q.includes('hypergamy')) {
-        return 'Kualitas hubungan jangka panjang sangat dipengaruhi adab: mendengarkan tanpa memotong, menepati janji kecil, tenang saat berbeda pendapat, serta membangun kemandirian dan karakter yang bisa diandalkan.';
-      }
-      if (q.includes('halo') || q.includes('wajah') || q.includes('kulit') || q.includes('rambut') || q.includes('looks')) {
-        return 'Mulai dari fondasi yang konsisten: kebersihan kulit & rutinitas dasar (sabun muka, pelembap, sunscreen), potongan rambut rapi, postur tegak, dan pakaian yang ukurannya pas.';
-      }
-      return 'Fokus pada 4 pilar secara bertahap: looks & grooming rapi, adab yang menghargai orang lain, disiplin finansial/skill (moneymaxxing), serta tidur, gerak fisik, dan fokus kerja (lifemaxxing).';
-    }
-
-    function submitQuestion(e) {
-      e.preventDefault();
-      const input = document.getElementById('qnaInput');
-      const text = input.value.trim();
-      if (!text) return;
-      playTone('pop');
-      state.qna.unshift({ q: text, a: buildSmartReply(text) });
-      input.value = '';
-      persist();
-      renderQnA();
-      showToast('Jawaban mentor ditambahkan');
-    }
-
-    function pickChip(idx) {
-      playTone('pop');
-      const item = QUICK_QNA[idx];
-      state.qna = [item, ...state.qna.filter(x => x.q !== item.q)];
-      persist();
-      renderQnA();
-    }
-
-    function renderQnA() {
-      document.getElementById('qnaChips').innerHTML = QUICK_QNA.map((item, i) => `
-        <button onclick="pickChip(${i})" class="text-xs px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition cursor-pointer">
-          ${item.q}
-        </button>
-      `).join('');
-
-      document.getElementById('qnaFeed').innerHTML = state.qna.map(item => `
-        <div class="glass-card border border-slate-800 rounded-2xl p-4 space-y-1.5">
-          <p class="font-extrabold text-sm text-amber-300">Q: ${item.q}</p>
-          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">A: ${item.a}</p>
-        </div>
-      `).join('');
-    }
-
-    // --- INIT ---
-    renderHUD();
-    renderQuestFilters();
-    renderQuests();
-    renderVault();
-    renderRoadmap();
-    updateHaloSim();
-    renderBookFilters();
-    renderBooks();
-    renderQnA();
-  </script>
+  <script src="data-library.js"></script>
+  <script src="data-moneymaxxing.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
