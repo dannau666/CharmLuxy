@@ -1,3 +1,280 @@
+// CharmLuxy Pro — Main Application Engine (5A)
+
+let soundEnabled = true;
+
+function playTone(type = 'pop') {
+  if (!soundEnabled) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    if (type === 'pop') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.1);
+    } else if (type === 'reward') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(440, ctx.currentTime);
+      osc.frequency.setValueAtTime(660, ctx.currentTime + 0.09);
+      osc.frequency.setValueAtTime(880, ctx.currentTime + 0.18);
+      gain.gain.setValueAtTime(0.11, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.34);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    }
+  } catch (_) {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('soundBtn');
+  if (btn) btn.textContent = `SFX: ${soundEnabled ? 'ON' : 'OFF'}`;
+  showToast(soundEnabled ? 'Efek suara aktif' : 'Efek suara dimatikan');
+}
+
+const canvas = document.getElementById('fxCanvas');
+const c2d = canvas ? canvas.getContext('2d') : null;
+let particles = [];
+
+function resizeCanvas() {
+  if (!canvas) return;
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function spawnConfetti(x = window.innerWidth / 2, y = window.innerHeight / 2, count = 34) {
+  if (!c2d) return;
+  const colors = ['#34d399', '#fbbf24', '#22d3ee', '#a78bfa'];
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const speed = 2.5 + Math.random() * 5.5;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 2,
+      size: 4 + Math.random() * 4,
+      color: colors[i % colors.length],
+      alpha: 1,
+      decay: 0.018 + Math.random() * 0.015
+    });
+  }
+}
+
+function loopParticles() {
+  if (c2d && canvas) {
+    c2d.clearRect(0, 0, canvas.width, canvas.height);
+    particles = particles.filter(p => p.alpha > 0.02);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.alpha -= p.decay;
+      c2d.save();
+      c2d.globalAlpha = Math.max(0, p.alpha);
+      c2d.fillStyle = p.color;
+      c2d.beginPath();
+      c2d.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      c2d.fill();
+      c2d.restore();
+    }
+  }
+  requestAnimationFrame(loopParticles);
+}
+loopParticles();
+
+const QUESTS = [
+  { id: 1, cat: 'Looks', title: 'Basic Skincare (Wash + Moisturizer + Sunscreen)', xp: 35, gems: 10 },
+  { id: 2, cat: 'Looks', title: 'Rapikan Rambut, Alis/Jenggot, Kuku & Cek Fit Baju', xp: 30, gems: 10 },
+  { id: 3, cat: 'Adab', title: 'Sapa Ramah, Kontak Mata Wajar & Dengarkan Penuh Tanpa Memotong', xp: 35, gems: 12 },
+  { id: 4, cat: 'Adab', title: 'Ucapkan Terima Kasih / Maaf Tulus & Jaga Nada Bicara Tenang', xp: 30, gems: 10 },
+  { id: 5, cat: 'Money', title: 'Catat Seluruh Pengeluaran Hari Ini & Hindari Belanja Impulsif', xp: 40, gems: 15 },
+  { id: 6, cat: 'Money', title: 'Latihan Skill Bernilai / Belajar Topik Produktif 30 Menit', xp: 40, gems: 15 },
+  { id: 7, cat: 'Life', title: 'Latihan Postur Tegak + Gerak Fisik / Olahraga Ringan', xp: 35, gems: 12 },
+  { id: 8, cat: 'Life', title: 'Tidur Cukup 7–8 Jam & Jauhkan HP 30 Menit Sebelum Tidur', xp: 35, gems: 12 },
+];
+
+const RANKS = [
+  { name: 'Novice', minXP: 0 },
+  { name: 'Disciplined', minXP: 180 },
+  { name: 'Composed', minXP: 450 },
+  { name: 'Sharp Builder', minXP: 850 },
+  { name: 'Mastery Tier', minXP: 1400 },
+];
+
+const VAULT_ITEMS = [
+  { id: 'v_adab', title: 'Title: Adab & Ketenangan', cost: 40, desc: 'Menampilkan title khusus di HUD atas.' },
+  { id: 'v_money', title: 'Title: Value Builder', cost: 70, desc: 'Menandakan fokus pada skill & disiplin finansial.' },
+  { id: 'v_sovereign', title: 'Title: Balanced Sovereign', cost: 110, desc: 'Simbol keseimbangan looks, adab, uang & hidup.' },
+];
+
+const ROADMAP_PHASES = [
+  { phase: 'Hari 1–7', name: 'Fase 1: Fondasi & Kebersihan', focus: 'Skincare dasar, tidur teratur, air putih, dan mulai catat uang masuk/keluar.', bonus: '+25 Gems di Hari ke-7' },
+  { phase: 'Hari 8–14', name: 'Fase 2: Grooming & Adab Harian', focus: 'Potongan rambut/grooming rapi, postur tegak, dan melatih adab komunikasi.', bonus: '+30 Gems di Hari ke-14' },
+  { phase: 'Hari 15–21', name: 'Fase 3: Skill & Moneymaxxing', focus: 'Fokus pada 1 skill bernilai, kurangi distraksi/scrolling, dan bangun tabungan rutin.', bonus: '+35 Gems di Hari ke-21' },
+  { phase: 'Hari 22–30', name: 'Fase 4: Lifemaxxing & Evaluasi', focus: 'Rapikan wardrobe (fit & warna), jaga ritme latihan fisik, lalu evaluasi progres 30 hari.', bonus: '+50 Gems di Hari ke-30' },
+];
+
+const QUICK_QNA = [
+  {
+    q: 'Gimana cara moneymaxxing yang realistis dan aman?',
+    a: 'Fokus ke dua sisi: (1) tingkatkan kapasitas diri lewat skill yang dicari pasar/kerja, dan (2) kelola arus kas dengan mencatat pengeluaran, menghindari utang konsumtif, serta menyisihkan dana darurat/tabungan secara rutin.'
+  },
+  {
+    q: 'Kenapa adab dan perilaku sepenting looks?',
+    a: 'Penampilan yang rapi memberi kesan awal yang baik (halo effect), tetapi sikap hormat, empati, konsistensi, dan kontrol emosi menentukan apakah orang ingin mempercayai dan menghormatimu dalam jangka panjang.'
+  },
+  {
+    q: 'Apa inti lifemaxxing biar nggak burn out?',
+    a: 'Lifemaxxing bukan berarti memaksakan diri 100% setiap jam sampai tumbang, melainkan merapikan kesehatan fisik, tidur, fokus kerja/belajar, relasi sehat, dan keuangan agar hidup berjalan seimbang.'
+  }
+];
+
+function safeParse(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
+let state = {
+  doneQuests: safeParse('clx_doneQuests', []),
+  xp: Number(localStorage.getItem('clx_xp') || '0'),
+  gems: Number(localStorage.getItem('clx_gems') || '20'),
+  streak: Number(localStorage.getItem('clx_streak') || '0'),
+  crateClaimed: localStorage.getItem('clx_crateClaimed') === 'true',
+  unlockedVault: safeParse('clx_vault', []),
+  activeTitle: localStorage.getItem('clx_title') || 'Seeker',
+  doneDays: safeParse('clx_days', []),
+  learnedBooks: safeParse('clx_books', []),
+  checkedMoney: safeParse('clx_money', []),
+  qna: safeParse('clx_qna', QUICK_QNA),
+  questFilter: 'All',
+  bookFilter: 'All'
+};
+
+function persist() {
+  try {
+    localStorage.setItem('clx_doneQuests', JSON.stringify(state.doneQuests));
+    localStorage.setItem('clx_xp', String(state.xp));
+    localStorage.setItem('clx_gems', String(state.gems));
+    localStorage.setItem('clx_streak', String(state.streak));
+    localStorage.setItem('clx_crateClaimed', String(state.crateClaimed));
+    localStorage.setItem('clx_vault', JSON.stringify(state.unlockedVault));
+    localStorage.setItem('clx_title', state.activeTitle);
+    localStorage.setItem('clx_days', JSON.stringify(state.doneDays));
+    localStorage.setItem('clx_books', JSON.stringify(state.learnedBooks));
+    localStorage.setItem('clx_money', JSON.stringify(state.checkedMoney));
+    localStorage.setItem('clx_qna', JSON.stringify(state.qna));
+  } catch (_) {}
+  renderHUD();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window._tTimer);
+  window._tTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+}
+
+function openRewardModal(title, desc, itemsText) {
+  playTone('reward');
+  spawnConfetti(window.innerWidth / 2, window.innerHeight / 2, 42);
+  document.getElementById('rewardTitle').textContent = title;
+  document.getElementById('rewardDesc').textContent = desc;
+  document.getElementById('rewardItems').innerHTML = itemsText;
+  document.getElementById('rewardModal').classList.remove('hidden');
+}
+
+function closeRewardModal() {
+  document.getElementById('rewardModal').classList.add('hidden');
+}
+
+function getRank(xp) {
+  let cur = RANKS[0];
+  let nxt = null;
+  for (let i = 0; i < RANKS.length; i++) {
+    if (xp >= RANKS[i].minXP) {
+      cur = RANKS[i];
+      nxt = RANKS[i + 1] || null;
+    }
+  }
+  if (!nxt) return { name: cur.name, nextName: 'MAX', pct: 100 };
+  const pct = Math.min(100, Math.max(0, Math.round(((xp - cur.minXP) / (nxt.minXP - cur.minXP)) * 100)));
+  return { name: cur.name, nextName: nxt.name, pct };
+}
+
+function renderHUD() {
+  const r = getRank(state.xp);
+  document.getElementById('hudXP').textContent = `${state.xp}`;
+  document.getElementById('hudGems').textContent = `${state.gems} 💎`;
+  document.getElementById('hudStreak').textContent = `${state.streak}d`;
+  document.getElementById('hudDays').textContent = `${state.doneDays.length}/30`;
+  document.getElementById('rankPill').textContent = `Rank: ${r.name}`;
+  document.getElementById('titlePill').textContent = `Title: ${state.activeTitle}`;
+  document.getElementById('xpProgressLabel').textContent = `Rank ${r.name} → ${r.nextName}`;
+  document.getElementById('xpProgressPct').textContent = `${r.pct}%`;
+  document.getElementById('xpBar').style.width = `${r.pct}%`;
+  document.getElementById('vaultGemCount').textContent = `${state.gems} 💎`;
+
+  const eligible = state.doneQuests.length >= 3;
+  const btn = document.getElementById('claimCrateBtn');
+  const badge = document.getElementById('crateStatusBadge');
+  const hint = document.getElementById('crateHint');
+
+  if (state.crateClaimed) {
+    badge.textContent = 'Sudah Diklaim';
+    badge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300';
+    hint.textContent = 'Reward crate hari ini sudah kamu ambil. Lanjut jaga konsistensi besok!';
+    btn.textContent = 'Terklaim ✓';
+    btn.disabled = true;
+    btn.className = 'shrink-0 px-5 py-3 rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-900 text-emerald-400 border border-emerald-500/30 cursor-default';
+  } else if (eligible) {
+    badge.textContent = 'Siap Dibuka!';
+    badge.className = 'px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300';
+    hint.textContent = `Kamu sudah menyelesaikan ${state.doneQuests.length} misi! Klik tombol di samping untuk klaim hadiah.`;
+    btn.textContent = 'Buka Crate Sekarang';
+    btn.disabled = false;
+    btn.className = 'shrink-0 px-5 py-3 rounded-2xl font-extrabold text-xs sm:text-sm bg-gradient-to-r from-amber-300 to-emerald-400 text-slate-950 hover:brightness-105 transition cursor-pointer shadow-lg';
+  } else {
+    badge.textContent = `Progres ${state.doneQuests.length}/3 Misi`;
+    badge.className = 'px-2 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300';
+    hint.textContent = `Selesaikan ${3 - state.doneQuests.length} misi lagi hari ini untuk membuka Reward Crate.`;
+    btn.textContent = 'Buka Crate';
+    btn.disabled = true;
+    btn.className = 'shrink-0 px-5 py-3 rounded-2xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-500 border border-slate-700 cursor-not-allowed';
+  }
+}
+
+function switchTab(tab) {
+  playTone('pop');
+  ['quests', 'roadmap', 'money', 'halo', 'books', 'qna'].forEach(t => {
+    const sec = document.getElementById(`tab-${t}`);
+    const btn = document.getElementById(`nav-${t}`);
+    if (sec) sec.classList.toggle('hidden', t !== tab);
+    if (btn) {
+      btn.className = t === tab
+        ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 transition cursor-pointer'
+        : 'py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+    }
+  });
+  if (tab === 'halo') updateHaloSim();
+}
+// CharmLuxy Pro — Main Application Engine (5B-1: Quests & Vault)
+
 function renderQuestFilters() {
   const cats = ['All', 'Looks', 'Adab', 'Money', 'Life'];
   document.getElementById('categoryFilters').innerHTML = cats.map(c => `
@@ -18,6 +295,7 @@ function setQuestFilter(c) {
 
 function toggleQuest(id, ev) {
   const q = QUESTS.find(item => item.id === id);
+  if (!q) return;
   const done = state.doneQuests.includes(id);
   if (done) {
     state.doneQuests = state.doneQuests.filter(x => x !== id);
@@ -169,193 +447,8 @@ function equipTitle(titleName) {
   renderVault();
   showToast(`Title aktif: ${titleName}`);
 }
-function toggleDay(day, ev) {
-  const exists = state.doneDays.includes(day);
-  if (exists) {
-    state.doneDays = state.doneDays.filter(d => d !== day);
-    showToast(`Check-in Hari ke-${day} dibatalkan`);
-  } else {
-    playTone('pop');
-    state.doneDays = [...state.doneDays, day].sort((a, b) => a - b);
-    if (ev) spawnConfetti(ev.clientX, ev.clientY, 14);
-    let msg = `Hari ke-${day} tercatat!`;
-    if ([7, 14, 21, 30].includes(day)) {
-      const bonus = day === 30 ? 50 : 25;
-      state.gems += bonus;
-      state.xp += 40;
-      msg = `Milestone Hari ke-${day}! +40 XP & +${bonus} Gems`;
-      playTone('reward');
-    }
-    showToast(msg);
-  }
-  persist();
-  renderRoadmap();
-}
+// CharmLuxy Pro — Main Application Engine (5B-3: Books, Q&A & Init)
 
-function renderRoadmap() {
-  const pct = Math.round((state.doneDays.length / 30) * 100);
-  document.getElementById('roadmapPct').textContent = `${pct}% Selesai (${state.doneDays.length}/30)`;
-
-  document.getElementById('dayButtons').innerHTML = Array.from({ length: 30 }, (_, i) => i + 1).map(d => {
-    const checked = state.doneDays.includes(d);
-    const milestone = [7, 14, 21, 30].includes(d);
-    return `
-      <button onclick="toggleDay(${d}, event)" class="py-2 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-        checked
-          ? 'bg-emerald-400 text-slate-950 border-emerald-300'
-          : milestone
-            ? 'bg-slate-900 text-amber-300 border-amber-400/40 hover:border-amber-300'
-            : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-600'
-      }">
-        H-${d}
-      </button>
-    `;
-  }).join('');
-
-  document.getElementById('roadmapCards').innerHTML = ROADMAP_PHASES.map(p => `
-    <div class="glass-panel border border-slate-800 rounded-2xl p-4 space-y-1.5">
-      <div class="flex items-center justify-between gap-2">
-        <h4 class="font-bold text-sm text-emerald-300">${p.name}</h4>
-        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">${p.phase}</span>
-      </div>
-      <p class="text-xs sm:text-sm text-slate-300">${p.focus}</p>
-      <p class="text-xs font-semibold text-amber-300">${p.bonus}</p>
-    </div>
-  `).join('');
-}
-
-function formatRupiah(num) {
-  return 'Rp' + Math.max(0, Math.round(num)).toLocaleString('id-ID');
-}
-
-function toggleMoneyPillar(id, ev) {
-  const exists = state.checkedMoney.includes(id);
-  if (exists) {
-    state.checkedMoney = state.checkedMoney.filter(x => x !== id);
-    state.xp = Math.max(0, state.xp - 25);
-    state.gems = Math.max(0, state.gems - 10);
-    showToast('Checklist moneymaxxing dibatalkan');
-  } else {
-    playTone('reward');
-    state.checkedMoney.push(id);
-    state.xp += 25;
-    state.gems += 10;
-    if (ev) spawnConfetti(ev.clientX, ev.clientY, 20);
-    showToast('Pilar moneymaxxing tercentang! +25 XP & +10 Gems');
-  }
-  persist();
-  renderMoneyPlanner();
-}
-
-function renderMoneyPlanner() {
-  const rawInc = Number(document.getElementById('incomeInput').value || 0);
-  const income = Math.max(0, rawInc);
-
-  document.getElementById('allocationBars').innerHTML = MONEY_ALLOCATION_RULES.map(rule => {
-    const amt = income * rule.pct;
-    return `
-      <div class="space-y-1">
-        <div class="flex justify-between text-xs font-bold">
-          <span class="text-slate-200">${rule.label}</span>
-          <span class="text-cyan-300">${formatRupiah(amt)}</span>
-        </div>
-        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
-          <div class="h-full ${rule.colorClass} transition-all duration-300" style="width:${rule.pct * 100}%"></div>
-        </div>
-        <p class="text-[11px] text-slate-400">${rule.desc}</p>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('moneyPillarsGrid').innerHTML = MONEY_PILLARS.map(mp => {
-    const done = state.checkedMoney.includes(mp.id);
-    return `
-      <div class="glass-panel border ${done ? 'border-cyan-400/50' : 'border-slate-800'} rounded-2xl p-5 flex flex-col justify-between gap-4">
-        <div class="space-y-2.5">
-          <div>
-            <h3 class="font-extrabold text-base text-white">${mp.title}</h3>
-            <p class="text-xs text-cyan-300">${mp.subtitle}</p>
-          </div>
-          <ul class="space-y-1.5 text-xs sm:text-sm text-slate-300 list-disc pl-4">
-            ${mp.points.map(pt => `<li>${pt}</li>`).join('')}
-          </ul>
-        </div>
-        <button onclick="toggleMoneyPillar('${mp.id}', event)" class="w-full py-2.5 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
-          done
-            ? 'bg-cyan-400/20 text-cyan-200 border-cyan-400/40'
-            : 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-700'
-        }">${done ? '✓ ' + mp.checkLabel : mp.checkLabel + ' (+25 XP, +10 💎)'}</button>
-      </div>
-    `;
-  }).join('');
-}
-
-function renderAnimatedChart(values) {
-  const svg = document.getElementById('animatedBarChart');
-  const bars = [
-    { label: 'Looks', val: values.looks, color: '#34d399', x: 35 },
-    { label: 'Adab', val: values.adab, color: '#fbbf24', x: 130 },
-    { label: 'Money', val: values.money, color: '#22d3ee', x: 225 },
-    { label: 'Life', val: values.life, color: '#a78bfa', x: 320 },
-  ];
-  const maxHeight = 105;
-  const baseY = 140;
-
-  svg.innerHTML = `
-    <line x1="20" y1="${baseY}" x2="380" y2="${baseY}" stroke="#334155" stroke-width="1.5" />
-    ${bars.map(b => {
-      const h = Math.max(8, Math.round((b.val / 100) * maxHeight));
-      const y = baseY - h;
-      return `
-        <rect x="${b.x}" y="${y}" width="42" height="${h}" rx="8" fill="${b.color}" opacity="0.9" />
-        <text x="${b.x + 21}" y="${y - 7}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">${b.val}%</text>
-        <text x="${b.x + 21}" y="${baseY + 18}" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">${b.label}</text>
-      `;
-    }).join('')}
-  `;
-}
-
-function updateHaloSim() {
-  const looks = Number(document.getElementById('slLooks').value);
-  const adab = Number(document.getElementById('slAdab').value);
-  const money = Number(document.getElementById('slMoney').value);
-  const life = Number(document.getElementById('slLife').value);
-
-  document.getElementById('valLooks').textContent = `${looks}%`;
-  document.getElementById('valAdab').textContent = `${adab}%`;
-  document.getElementById('valMoney').textContent = `${money}%`;
-  document.getElementById('valLife').textContent = `${life}%`;
-
-  renderAnimatedChart({ looks, adab, money, life });
-
-  const firstImpression = Math.round(looks * 0.55 + adab * 0.25 + life * 0.2);
-  const longTermTrust = Math.round(adab * 0.4 + money * 0.25 + life * 0.2 + looks * 0.15);
-
-  let note = '';
-  if (looks >= 75 && adab < 50) {
-    note = 'Kesan pertama kuat karena kerapian/postur, tetapi adab rendah membuat relasi cepat meredup setelah obrolan berjalan.';
-  } else if (adab >= 75 && looks < 50) {
-    note = 'Sikap hangat dan beradab bikin orang nyaman; perbaiki kerapian dasar, postur, dan fit pakaian agar kesan awal ikut naik.';
-  } else if (money < 45 || life < 45) {
-    note = 'Tampilan dan sikap sudah lumayan, namun fondasi uang/rutinitas hidup masih rapuh—perkuat disiplin harian & skill.';
-  } else {
-    note = 'Keseimbangan solid antara penampilan sehat, adab yang menghargai orang lain, kemandirian finansial, dan ritme hidup.';
-  }
-
-  document.getElementById('haloOutput').innerHTML = `
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-        <p class="text-xs text-slate-400">First Impression / Halo Index</p>
-        <p class="text-2xl font-black text-emerald-300">${firstImpression}/100</p>
-      </div>
-      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-        <p class="text-xs text-slate-400">Long-Term Respect & Trust</p>
-        <p class="text-2xl font-black text-amber-300">${longTermTrust}/100</p>
-      </div>
-    </div>
-    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${note}</p>
-  `;
-}
 function renderBookFilters() {
   const pillars = ['All', 'Looks', 'Adab', 'Money', 'Life'];
   document.getElementById('bookFilterBtns').innerHTML = pillars.map(p => `
@@ -375,6 +468,7 @@ function setBookFilter(p) {
 }
 
 function openBookReader(id) {
+  if (typeof BOOKS_LIBRARY === 'undefined') return;
   playTone('pop');
   const book = BOOKS_LIBRARY.find(b => b.id === id);
   if (!book) return;
@@ -420,6 +514,7 @@ function completeBookFromModal(id, ev) {
 }
 
 function renderBooks() {
+  if (typeof BOOKS_LIBRARY === 'undefined') return;
   const list = state.bookFilter === 'All' ? BOOKS_LIBRARY : BOOKS_LIBRARY.filter(b => b.pillar === state.bookFilter);
   document.getElementById('booksGrid').innerHTML = list.map(b => {
     const done = state.learnedBooks.includes(b.id);
@@ -474,6 +569,7 @@ function submitQuestion(e) {
 function pickChip(idx) {
   playTone('pop');
   const item = QUICK_QNA[idx];
+  if (!item) return;
   state.qna = [item, ...state.qna.filter(x => x.q !== item.q)];
   persist();
   renderQnA();
@@ -494,13 +590,21 @@ function renderQnA() {
   `).join('');
 }
 
-renderHUD();
-renderQuestFilters();
-renderQuests();
-renderVault();
-renderRoadmap();
-renderMoneyPlanner();
-updateHaloSim();
-renderBookFilters();
-renderBooks();
-renderQnA();
+function initCharmLuxy() {
+  renderHUD();
+  renderQuestFilters();
+  renderQuests();
+  renderVault();
+  renderRoadmap();
+  renderMoneyPlanner();
+  updateHaloSim();
+  renderBookFilters();
+  renderBooks();
+  renderQnA();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initCharmLuxy);
+} else {
+  initCharmLuxy();
+}
