@@ -1,0 +1,130 @@
+/* CharmLuxy Pro — Visual Theme, Glassmorphism & Interactive Animations */
+
+:root {
+  --bg-deep: #020617;
+  --emerald-glow: rgba(16, 185, 129, 0.14);
+  --amber-glow: rgba(251, 191, 36, 0.12);
+  --cyan-glow: rgba(34, 211, 238, 0.12);
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1deg);
+  }
+}
+
+@keyframes popScale {
+  0% {
+    transform: scale(0.93) translateY(12px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.36);
+  }
+  50% {
+    box-shadow: 0 0 26px 5px rgba(16, 185, 129, 0.24);
+  }
+}
+
+@keyframes shimmerSlide {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.float-slow {
+  animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+.pop-in {
+  animation: popScale 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.pulse-ring {
+  animation: pulseGlow 2.7s infinite;
+}
+
+.glass-panel {
+  background: linear-gradient(145deg, rgba(15, 23, 42, 0.92), rgba(7, 11, 20, 0.96));
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-panel:hover {
+  border-color: rgba(148, 163, 184, 0.28);
+}
+/* Ambient Orbs, Chart Transitions & Scrollbar */
+
+.orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  pointer-events: none;
+}
+
+.orb-emerald {
+  width: 22rem;
+  height: 22rem;
+  top: -6rem;
+  left: -5rem;
+  background: var(--emerald-glow);
+  animation: floatSlow 9s ease-in-out infinite;
+}
+
+.orb-amber {
+  width: 25rem;
+  height: 25rem;
+  top: 32%;
+  right: -6rem;
+  background: var(--amber-glow);
+  animation: floatSlow 11s ease-in-out infinite reverse;
+}
+
+.orb-cyan {
+  width: 22rem;
+  height: 22rem;
+  bottom: -6rem;
+  left: 30%;
+  background: var(--cyan-glow);
+  animation: floatSlow 10s ease-in-out infinite;
+}
+
+#animatedBarChart rect {
+  transition: y 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1), fill 0.25s ease;
+}
+
+#animatedBarChart text {
+  transition: opacity 0.25s ease, fill 0.25s ease;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020617;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
